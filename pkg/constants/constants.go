@@ -1,0 +1,75 @@
+package constants
+
+const (
+	ConfigPath        = "CONFIG_PATH"
+	KafkaBrokers      = "KAFKA_BROKERS"
+	PostgresqlHost    = "POSTGRES_HOST"
+	PostgresqlPort    = "POSTGRES_PORT"
+	TCP               = "tcp"
+	MIGRATIONS_DB_URL = "MIGRATIONS_DB_URL"
+	RabbitMQ_URI      = "RABBITMQ_URI"
+
+	Yaml     = "yaml"
+	Redis    = "redis"
+	Kafka    = "kafka"
+	Postgres = "postgres"
+	RabbitMQ = "RabbitMQ"
+
+	GRPC     = "GRPC"
+	SIZE     = "SIZE"
+	URI      = "URI"
+	STATUS   = "STATUS"
+	HTTP     = "HTTP"
+	ERROR    = "ERROR"
+	METHOD   = "METHOD"
+	METADATA = "METADATA"
+	REQUEST  = "REQUEST"
+	REPLY    = "REPLY"
+	TIME     = "TIME"
+
+	Topic     = "topic"
+	Partition = "partition"
+	Message   = "message"
+	WorkerID  = "workerID"
+	Headers   = "headers"
+	Offset    = "offset"
+	Time      = "time"
+
+	Page   = "page"
+	Size   = "size"
+	Search = "search"
+	ID     = "id"
+
+	EsAll = "$all"
+
+	Validate        = "validate"
+	FieldValidation = "field validation"
+	RequiredHeaders = "required header"
+	Base64          = "base64"
+	Unmarshal       = "unmarshal"
+	Uuid            = "uuid"
+	Cookie          = "cookie"
+	Token           = "token"
+	Bcrypt          = "bcrypt"
+	SQLState        = "sqlstate"
+
+	MongoAggregateID = "aggregateID"
+
+	MongoProjection   = "(MongoDB Projection)"
+	ElasticProjection = "(Elastic Projection)"
+
+	EventType   = "(EventType)"
+	AggregateID = "(AggregateID)"
+	Version     = "(Version)"
+	TimeStamp   = "(TimeStamp)"
+	Metadata    = "(Metadata)"
+
+	MessageSize = "MessageSize"
+
+	BankAccountIndex = "aggregateID"
+	BankAccountId    = "BankAccountId"
+
+	KafkaHeaders = "kafkaHeaders"
+
+	Tcp = "tcp"
+)
