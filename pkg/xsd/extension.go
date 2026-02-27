@@ -86,6 +86,13 @@ func (ext *Extension) ContainsText() bool {
 	return ext.Base == "xsd:string" || (ext.typ != nil && ext.typ.ContainsText())
 }
 
+func (ext *Extension) GoTextTypeName() string {
+	if ext.typ != nil {
+		return ext.typ.GoTextTypeName()
+	}
+	return "string"
+}
+
 func (ext *Extension) compile(sch *Schema, parentElement *Element) {
 	if ext.Sequence != nil {
 		ext.Sequence.compile(sch, parentElement)

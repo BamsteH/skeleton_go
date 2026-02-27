@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--03.2016-->
+<!--Versija 1.0 LB FastEKS neatpazīts ziņojums-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns="urn:xsd:FastEKS:CrptMsg"
+    targetNamespace="urn:xsd:FastEKS:CrptMsg" 
+    elementFormDefault="qualified">  
+  <xs:element name="FastCrptMsg" type="FastEKSCrptMsgInformation">
+          <xs:annotation>
+            <xs:documentation>Kļudainā ziņojuma dati.</xs:documentation>
+          </xs:annotation>
+  </xs:element>     
+  <xs:complexType name="FastEKSCrptMsgInformation">
+    <xs:sequence>
+      <xs:element name="MsgId" type="Max50Text" />
+      <xs:element name="RelMsgMqId" type="Max50Text" />
+      <xs:element name="CreDtTm" type="ISODateTime" />      
+      <xs:element name="MsgErrCode" type="MessageCode" />    
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="MessageCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="INVSCHEMA"/>
+	  <xs:enumeration value="INVSIGNATURE"/>
+	  <xs:enumeration value="INVSENDER"/>
+	  <xs:enumeration value="BICMISMATCH"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ISODateTime">
+    <xs:restriction base="xs:dateTime"/>
+  </xs:simpleType>
+  <xs:simpleType name="Max50Text">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+      <xs:whiteSpace value="collapse"/>
+      <xs:pattern value="\S+.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

@@ -3,8 +3,6 @@ package xsd
 import (
 	"encoding/xml"
 	"strings"
-
-	"github.com/iancoleman/strcase"
 )
 
 // Attribute defines single XML attribute.
@@ -15,7 +13,7 @@ type Enumeration struct {
 
 // Public Go Name of this struct item.
 func (e *Enumeration) GoName() string {
-	return strcase.ToCamel(strings.ToLower(e.Value))
+	return GoName(strings.ToLower(e.Value))
 }
 
 func (*Enumeration) Modifiers() string {

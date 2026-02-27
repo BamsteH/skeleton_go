@@ -8,6 +8,7 @@ type GenericContent interface {
 	Attributes() []Attribute
 	Elements() []Element
 	ContainsText() bool
+	GoTextTypeName() string
 	compile(*Schema, *Element)
 }
 type SimpleContent struct {
@@ -27,7 +28,16 @@ func (sc *SimpleContent) Attributes() []Attribute {
 }
 
 func (sc *SimpleContent) ContainsText() bool {
-	return sc.Extension != nil && sc.Extension.ContainsText()
+	return (sc.Extension != nil && sc.Extension.ContainsText()) || (sc.Restriction != nil && sc.Restriction.ContainsText())
+}
+
+func (sc *SimpleContent) GoTextTypeName() string {
+	if sc.Extension != nil {
+		return sc.Extension.GoTextTypeName()
+	} else if sc.Restriction != nil {
+		return sc.Restriction.GoTextTypeName()
+	}
+	return "string"
 }
 
 func (sc *SimpleContent) Elements() []Element {
@@ -71,7 +81,16 @@ func (cc *ComplexContent) Elements() []Element {
 }
 
 func (cc *ComplexContent) ContainsText() bool {
-	return cc.Extension != nil && cc.Extension.ContainsText()
+	return (cc.Extension != nil && cc.Extension.ContainsText()) || (cc.Restriction != nil && cc.Restriction.ContainsText())
+}
+
+func (cc *ComplexContent) GoTextTypeName() string {
+	if cc.Extension != nil {
+		return cc.Extension.GoTextTypeName()
+	} else if cc.Restriction != nil {
+		return cc.Restriction.GoTextTypeName()
+	}
+	return "string"
 }
 
 func (cc *ComplexContent) compile(sch *Schema, parentElement *Element) {

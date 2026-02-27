@@ -4,8 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"strconv"
-
-	"github.com/iancoleman/strcase"
+	"strings"
 )
 
 // Element defines single XML element.
@@ -55,6 +54,13 @@ func (e *Element) Elements() []Element {
 	return []Element{}
 }
 
+func (e *Element) TargetNamespace() string {
+	if e.schema != nil {
+		return e.schema.TargetNamespace
+	}
+	return ""
+}
+
 func (e *Element) GoFieldName() string {
 	name := e.Name
 	if name == "" {
@@ -63,12 +69,12 @@ func (e *Element) GoFieldName() string {
 	if e.FieldOverride {
 		name += "Elm"
 	}
-	return strcase.ToCamel(name)
+	return GoName(name)
 }
 
 func (e *Element) GoName() string {
 	if e.nameOverride != "" {
-		return strcase.ToCamel(e.nameOverride)
+		return GoName(e.nameOverride)
 	}
 	return e.GoFieldName()
 }
@@ -77,15 +83,27 @@ func (e *Element) GoMemLayout() string {
 	if e.isArray() {
 		return "[]"
 	}
-	if (e.MaxOccurs == "1" || e.MaxOccurs == "") && e.MinOccurs == "0" && e.GoTypeName() != "string" {
-		return "*"
+	if (e.MaxOccurs == "1" || e.MaxOccurs == "") && e.MinOccurs == "0" {
+		typeName := e.GoTypeName()
+		if typeName != "string" {
+			return "*"
+		}
+		if st, ok := e.typ.(*SimpleType); ok && !st.IsEnum() && typeName == "string" {
+			return "*"
+		}
 	}
 	return ""
 }
 
 func (e *Element) GoTypeName() string {
+	if e.Ref != "" && e.Ref.Name() == "Signature" {
+		uri := e.schema.Xmlns.UriByPrefix(e.Ref.NsPrefix())
+		if uri == "http://www.w3.org/2000/09/xmldsig#" {
+			return "signature.Signature"
+		}
+	}
 	if e.Type != "" {
-		return e.typ.GoName()
+		return e.typ.GoTypeName()
 	} else if e.Ref != "" {
 		return e.refElm.GoTypeName()
 	} else if e.isPlainString() {
@@ -95,6 +113,10 @@ func (e *Element) GoTypeName() string {
 }
 
 func (e *Element) GoForeignModule() string {
+	typeName := e.GoTypeName()
+	if strings.Contains(typeName, ".") {
+		return ""
+	}
 	if e.isPlainString() && e.refElm == nil && e.typ == nil {
 		return ""
 	}
@@ -108,7 +130,12 @@ func (e *Element) GoForeignModule() string {
 
 	if foreignSchema != nil && foreignSchema != e.schema &&
 		foreignSchema.TargetNamespace != e.schema.TargetNamespace {
-		return foreignSchema.GoPackageName() + "."
+
+		pkgName := foreignSchema.GoPackageName()
+		if pkgName != "signature" && pkgName != "iso_common" {
+			return ""
+		}
+		return pkgName + "."
 	}
 	return ""
 }
@@ -140,8 +167,21 @@ func (e *Element) ContainsText() bool {
 	return e.typ != nil && e.typ.ContainsText()
 }
 
+func (e *Element) GoTextTypeName() string {
+	if e.typ != nil {
+		return e.typ.GoTextTypeName()
+	}
+	return "string"
+}
+
 func (e *Element) isPlainString() bool {
-	return e.SimpleType != nil || (e.Type == "" && e.Ref == "" && e.ComplexType == nil) || (e.typ != nil && e.typ.GoTypeName() == "string")
+	if e.typ != nil {
+		typeName := e.typ.GoTypeName()
+		if typeName == "string" {
+			return true
+		}
+	}
+	return e.SimpleType != nil || (e.Type == "" && e.Ref == "" && e.ComplexType == nil)
 }
 
 func (e *Element) isArray() bool {

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"text/template"
 
-	"github.com/gocomply/xsd2go/pkg/xsd"
+	"gitlab.spectrofinance.lt/bankera/products/connector-as-a-service/be/caas-eks-connector/xsd-to-go/pkg/xsd"
 )
 
 //go:embed types.tmpl
@@ -21,13 +21,12 @@ func GenerateTypes(schema *xsd.Schema, outputDir string) error {
 		return err
 	}
 
-	packageName := schema.GoPackageName()
-	dir := filepath.Join(outputDir, packageName)
-	err = os.MkdirAll(dir, os.FileMode(0722))
+	fileName := schema.GetPackageFileName()
+	err = os.MkdirAll(outputDir, os.FileMode(0722))
 	if err != nil {
 		return err
 	}
-	goFile := filepath.Clean(filepath.Join(dir, "models.go"))
+	goFile := filepath.Clean(filepath.Join(outputDir, fmt.Sprintf("%s.go", fileName)))
 	fmt.Printf("\tGenerating '%s'\n", goFile)
 	f, err := os.Create(goFile)
 	if err != nil {

@@ -51,3 +51,14 @@ func (r *Restriction) Attributes() []Attribute {
 func (r *Restriction) Enums() []Enumeration {
 	return r.EnumsDirect
 }
+
+func (r *Restriction) ContainsText() bool {
+	return r.typ != nil && r.typ.ContainsText()
+}
+
+func (r *Restriction) GoTextTypeName() string {
+	if r.typ != nil {
+		return r.typ.GoTextTypeName()
+	}
+	return "string"
+}

@@ -2,8 +2,6 @@ package xsd
 
 import (
 	"encoding/xml"
-
-	"github.com/iancoleman/strcase"
 )
 
 type AttributeGroup struct {
@@ -50,7 +48,7 @@ func (att *AttributeGroup) compile(sch *Schema, parentElement *Element) {
 }
 
 func (att *AttributeGroup) GoName() string {
-	return strcase.ToCamel(att.Name)
+	return GoName(att.Name)
 }
 
 func (att *AttributeGroup) GoTypeName() string {
@@ -67,4 +65,11 @@ func (*AttributeGroup) Elements() []Element {
 
 func (*AttributeGroup) ContainsText() bool {
 	return true
+}
+
+func (att *AttributeGroup) GoTextTypeName() string {
+	if att.typ != nil {
+		return att.typ.GoTextTypeName()
+	}
+	return "string"
 }

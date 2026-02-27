@@ -2,8 +2,6 @@ package xsd
 
 import (
 	"encoding/xml"
-
-	"github.com/iancoleman/strcase"
 )
 
 type Type interface {
@@ -13,6 +11,7 @@ type Type interface {
 	Attributes() []Attribute
 	Elements() []Element
 	ContainsText() bool
+	GoTextTypeName() string
 	compile(*Schema, *Element)
 }
 
@@ -97,7 +96,7 @@ func (ct *ComplexType) Elements() []Element {
 }
 
 func (ct *ComplexType) GoName() string {
-	return strcase.ToCamel(ct.Name)
+	return GoName(ct.Name)
 }
 
 func (ct *ComplexType) GoTypeName() string {
@@ -110,6 +109,13 @@ func (ct *ComplexType) ContainsInnerXml() bool {
 
 func (ct *ComplexType) ContainsText() bool {
 	return ct.content != nil && ct.content.ContainsText()
+}
+
+func (ct *ComplexType) GoTextTypeName() string {
+	if ct.content != nil {
+		return ct.content.GoTextTypeName()
+	}
+	return "string"
 }
 
 func (ct *ComplexType) Schema() *Schema {
@@ -188,14 +194,33 @@ type SimpleType struct {
 }
 
 func (st *SimpleType) GoName() string {
-	return strcase.ToCamel(st.Name)
+	return GoName(st.Name)
+}
+
+func (st *SimpleType) IsEnum() bool {
+	return len(st.Enums()) > 0
 }
 
 func (st *SimpleType) GoTypeName() string {
-	if st.Restriction != nil && st.Restriction.typ != nil {
-		return st.Restriction.typ.GoTypeName()
+	if !st.IsEnum() {
+		if st.Name == "ISODate" {
+			return "iso_common.ISODate"
+		}
+		if st.Name == "ISODateTime" {
+			return "iso_common.ISODateTime"
+		}
+		if st.Name == "SEPA_ISODateTime" {
+			return "iso_common.SEPAISODateTime"
+		}
+		if st.Restriction != nil && st.Restriction.typ != nil {
+			baseType := st.Restriction.typ.GoTypeName()
+			if baseType == "int" || baseType == "int64" || baseType == "float64" || baseType == "bool" || baseType == "iso_common.ISODate" || baseType == "iso_common.ISODateTime" || baseType == "iso_common.SEPAISODateTime" {
+				return baseType
+			}
+		}
+		return "string"
 	}
-	return "string"
+	return st.GoName()
 }
 
 func (st *SimpleType) Schema() *Schema {
@@ -241,8 +266,12 @@ func (st *SimpleType) Enums() []Enumeration {
 	return []Enumeration{}
 }
 
-func (*SimpleType) ContainsText() bool {
+func (st *SimpleType) ContainsText() bool {
 	return true
+}
+
+func (st *SimpleType) GoTextTypeName() string {
+	return st.GoTypeName()
 }
 
 type staticType string
@@ -271,14 +300,18 @@ func (staticType) ContainsText() bool {
 	return true
 }
 
+func (st staticType) GoTextTypeName() string {
+	return st.GoTypeName()
+}
+
 func (staticType) compile(*Schema, *Element) {
 }
 
 var staticTypes = map[string]staticType{
 	"string":             "string",
 	"language":           "string",
-	"dateTime":           "string",
-	"date":               "string",
+	"dateTime":           "iso_common.ISODateTime",
+	"date":               "iso_common.ISODate",
 	"base64Binary":       "string",
 	"duration":           "string",
 	"normalizedString":   "string",

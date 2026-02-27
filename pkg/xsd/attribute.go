@@ -3,8 +3,6 @@ package xsd
 import (
 	"encoding/xml"
 	"fmt"
-
-	"github.com/iancoleman/strcase"
 )
 
 // Attribute defines single XML attribute.
@@ -44,19 +42,37 @@ func (a *Attribute) GoName() string {
 	if a.DuplicateCount >= 2 {
 		name = fmt.Sprintf("%s%d", name, a.DuplicateCount)
 	}
-	return strcase.ToCamel(name)
+	return GoName(name)
 }
 
 func (a *Attribute) GoType() string {
 	if a.typ == nil {
 		return "string"
 	}
-	return a.typ.GoName()
+	typeName := a.typ.GoTypeName()
+	if a.optional() {
+		if typeName == "string" {
+			return "*" + typeName
+		}
+		if st, ok := a.typ.(*SimpleType); ok && !st.IsEnum() {
+			return "*" + typeName
+		}
+	}
+	return typeName
 }
 
 func (a *Attribute) isPlainString() bool {
 	if a.typ == nil {
 		return true
+	}
+	typeName := a.typ.GoTypeName()
+	if typeName == "string" {
+		return true
+	}
+	if st, ok := a.typ.(*SimpleType); ok && !st.IsEnum() {
+		if typeName == "string" {
+			return true
+		}
 	}
 	_, ok := a.typ.(staticType)
 	return ok
@@ -76,7 +92,11 @@ func (a *Attribute) GoForeignModule() string {
 
 	if foreignSchema != nil && foreignSchema != a.schema &&
 		foreignSchema.TargetNamespace != a.schema.TargetNamespace {
-		return foreignSchema.GoPackageName() + "."
+		pkgName := foreignSchema.GoPackageName()
+		if pkgName != "signature" && pkgName != "iso_common" {
+			return ""
+		}
+		return pkgName + "."
 	}
 	return ""
 }

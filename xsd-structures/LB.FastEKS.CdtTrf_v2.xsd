@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--2023 nov-->
+<!--version 2.0 LB FastEKS payment-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:lv8="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"         
+           xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+           xmlns:LBFastEKS="urn:LBFastCdtTrf:xsd:$LB.FastEKS.CdtTrf.02"
+           targetNamespace="urn:LBFastCdtTrf:xsd:$LB.FastEKS.CdtTrf.02"
+           elementFormDefault="qualified">
+  <xs:import namespace="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" schemaLocation="pacs.008.001.08.xsd"/> 
+  <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmlsig.xsd" />
+  <xs:element name="LBFastCdtTrf">
+    <xs:annotation>
+      <xs:documentation>Parakstīts maksājuma ziņojums.</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>      
+      <xs:sequence>
+	    <xs:element name="FIToFICstmrCdtTrf" type="lv8:FIToFICustomerCreditTransferV08" minOccurs="1" maxOccurs="1">
+          <xs:annotation>
+            <xs:documentation>Maksājuma ziņojums.</xs:documentation>
+          </xs:annotation>
+        </xs:element>    
+        <xs:element ref="ds:Signature" minOccurs="1" maxOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>   
+  </xs:element> 
+</xs:schema>

@@ -23,5 +23,35 @@ func (ref reference) Name() string {
 }
 
 func (ref reference) GoName() string {
-	return strcase.ToCamel(ref.NsPrefix()) + strcase.ToCamel(ref.Name())
+	if ref.NsPrefix() == "" {
+		return GoName(ref.Name())
+	}
+	return GoName(ref.NsPrefix()) + GoName(ref.Name())
+}
+
+func GoName(name string) string {
+	if name == "" {
+		return ""
+	}
+	if strings.ToUpper(name) == name {
+		return name
+	}
+	hasLowercase := false
+	for _, r := range name {
+		if r >= 'a' && r <= 'z' {
+			hasLowercase = true
+			break
+		}
+	}
+
+	if !hasLowercase {
+		return name
+	}
+
+	if name[0] >= 'A' && name[0] <= 'Z' &&
+		!strings.ContainsAny(name, "_-.") {
+		return name
+	}
+
+	return strcase.ToCamel(name)
 }

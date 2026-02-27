@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--November 2023-->
+<!--Versija 2.0 LB FastEKS maksājuma atmaksas pierasījuma noraidījuma ziņojums-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:lv9="urn:iso:std:iso:20022:tech:xsd:camt.029.001.09"
+           xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+           xmlns:LBFastEKS="urn:LBFastEKS:xsd:$LB.FastEKS.RsltnOfInvstgtn.02"
+           targetNamespace="urn:LBFastEKS:xsd:$LB.FastEKS.RsltnOfInvstgtn.02"
+           elementFormDefault="qualified">
+  <xs:import namespace="urn:iso:std:iso:20022:tech:xsd:camt.029.001.09" schemaLocation="camt.029.001.09.xsd"/>
+  <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmlsig.xsd" />
+  <xs:element name="LBFastRsltnOfInvstgtn">
+    <xs:annotation>
+      <xs:documentation>Parakstīts naudas līdzekļu atmaksas pierasījuma noraidījuma ziņojums.</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>	  
+        <xs:element name="RsltnOfInvstgtn" type="lv9:ResolutionOfInvestigationV09" minOccurs="0" maxOccurs="1">
+          <xs:annotation>
+            <xs:documentation>...</xs:documentation>
+        </xs:annotation>         
+        </xs:element>
+        <xs:element ref="ds:Signature" minOccurs="0" maxOccurs="1" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

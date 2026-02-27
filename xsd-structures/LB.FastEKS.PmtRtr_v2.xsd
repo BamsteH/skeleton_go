@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--November 2023-->
+<!--Versija 2.0 LB FastEKS naudas līdzekļu atmaksas zinojums-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"         
+           xmlns:lv4="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09"         
+           xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+           xmlns:LBFastEKS="urn:LBFastEKS:xsd:$LB.FastEKS.PmtRtr.02"
+           targetNamespace="urn:LBFastEKS:xsd:$LB.FastEKS.PmtRtr.02"
+           elementFormDefault="qualified">
+ 
+  <xs:import namespace="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09" schemaLocation="pacs.004.001.09.xsd"/>
+  <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmlsig.xsd" />
+  <xs:element name="LBFastPmtRtr">
+    <xs:annotation>
+      <xs:documentation>Parakstīts naudas līdzekļu atmaksas ziņojums.</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+         <xs:element name="PmtRtr" type="lv4:PaymentReturnV09" minOccurs="0" maxOccurs="1">
+          <xs:annotation>
+            <xs:documentation>Naudas līdzekļu atmaksas ziņojums</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element ref="ds:Signature" minOccurs="0" maxOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+	</xs:element>
+	
+</xs:schema>

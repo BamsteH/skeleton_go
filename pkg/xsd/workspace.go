@@ -9,6 +9,7 @@ type Workspace struct {
 	Cache          map[string]*Schema // Parsed XSD schemas by its filename (user specifies initial one, and we load dependencies)
 	GoModulesPath  string             // user requested go package path (example: github.com/gocomply/scap)
 	xmlnsOverrides xmlnsOverrides     // user-supplied xmlns overrides
+	RootSchema     *Schema
 }
 
 func NewWorkspace(goModulesPath, xsdPath string, xmlnsOverrides []string) (*Workspace, error) {
@@ -26,6 +27,7 @@ func NewWorkspace(goModulesPath, xsdPath string, xmlnsOverrides []string) (*Work
 	if err != nil {
 		return nil, err
 	}
+	ws.RootSchema = ws.Cache[xsdPath]
 	return &ws, ws.compile()
 }
 

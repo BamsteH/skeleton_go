@@ -26,7 +26,7 @@ func parseXmlns(el xml.StartElement) (result Xmlns) {
 func (declarations Xmlns) PrefixByUri(uri string) string {
 	if uri == "http://www.w3.org/2000/09/xmldsig#" { //nolint:revive
 		// Ugly shameful monkey patch
-		return "xml_dsig"
+		return "signature"
 	}
 	for _, declaration := range declarations {
 		if declaration.Uri == uri {

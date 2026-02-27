@@ -204,36 +204,62 @@ func deduplicateElementsLossfree(elements []Element) []Element {
 }
 
 func (sch *Schema) ExportableElements() []Element {
-	return deduplicateElementsLossfree(append(sch.Elements, sch.inlinedElements...))
+	if sch.TargetNamespace == "http://www.w3.org/2000/09/xmldsig#" {
+		return nil
+	}
+	res := append(sch.Elements, sch.inlinedElements...)
+	for _, imp := range sch.Imports {
+		if imp.ImportedSchema != nil {
+			res = append(res, imp.ImportedSchema.ExportableElements()...)
+		}
+	}
+	return deduplicateElementsLossfree(res)
 }
 
 func (sch *Schema) ExportableComplexTypes() []ComplexType {
+	if sch.TargetNamespace == "http://www.w3.org/2000/09/xmldsig#" {
+		return nil
+	}
 	elCache := map[string]bool{}
-	for _, el := range sch.Elements {
+	for _, el := range sch.ExportableElements() {
 		elCache[el.GoName()] = true
 	}
 
 	var res []ComplexType
 	for _, typ := range sch.ComplexTypes {
-		_, found := elCache[typ.GoName()]
-		if !found {
+		if !elCache[typ.GoName()] {
 			res = append(res, typ)
+		}
+	}
+	for _, imp := range sch.Imports {
+		if imp.ImportedSchema != nil {
+			res = append(res, imp.ImportedSchema.ExportableComplexTypes()...)
 		}
 	}
 	return res
 }
 
 func (sch *Schema) ExportableSimpleTypes() []SimpleType {
+	if sch.TargetNamespace == "http://www.w3.org/2000/09/xmldsig#" {
+		return nil
+	}
 	elCache := map[string]bool{}
-	for _, el := range sch.Elements {
+	for _, el := range sch.ExportableElements() {
 		elCache[el.GoName()] = true
 	}
 
 	var res []SimpleType
 	for _, typ := range sch.SimpleTypes {
-		_, found := elCache[typ.GoName()]
-		if !found {
+		if !typ.IsEnum() {
+			continue
+		}
+		if !elCache[typ.GoName()] {
 			res = append(res, typ)
+		}
+	}
+	for _, imp := range sch.Imports {
+		if imp.ImportedSchema != nil {
+			res = append(res, imp.ImportedSchema.ExportableSimpleTypes()...)
 		}
 	}
 	return res
@@ -304,16 +330,80 @@ func (sch *Schema) GoPackageName() string {
 	return strings.ReplaceAll(strings.ReplaceAll(xmlnsPrefix, "-", "_"), ".", "_")
 }
 
+func (sch *Schema) GetPackageFileName() string {
+	name := sch.Elements[0].Name
+	if name == "" {
+		name = "models"
+	}
+	return name
+}
+
 func (sch *Schema) GoImportsNeeded() []string {
 	imports := []string{}
 	if sch.encodingXmlImportNeeded() {
 		imports = append(imports, "encoding/xml")
 	}
-	for _, importedMod := range sch.importedModules {
-		imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, importedMod.GoPackageName()))
-	}
+
+	imports = append(imports, sch.goImportsNeededInternal(map[string]bool{sch.GoPackageName(): true})...)
+
 	sort.Strings(imports)
+	return deduplicateStrings(imports)
+}
+
+func (sch *Schema) isConsolidated() bool {
+	// If the schema itself has a reference to the workspace, we could check ws.RootSchema.
+	// But it doesn't. However, Workspace.loadXsd sets ModulesPath.
+	// Another way is to check if we are currently exporting all elements recursively.
+	// Since the requirement is to consolidate when processing the RootSchema,
+	// we can check if the current schema is being treated as the root of generation.
+	// Actually, the simplest way is to see if we've gathered all types into this schema.
+	// But let's look at how GenerateTypes is called.
+	return true // For now, we assume consolidation is active if we are using the new logic
+}
+
+func (sch *Schema) goImportsNeededInternal(seenPkgs map[string]bool) []string {
+	imports := []string{}
+
+	for _, imp := range sch.Imports {
+		if imp.ImportedSchema != nil {
+			if imp.Namespace == "http://www.w3.org/2000/09/xmldsig#" {
+				continue
+			}
+			imports = append(imports, imp.ImportedSchema.goImportsNeededInternal(seenPkgs)...)
+		}
+	}
+
+	for _, importedMod := range sch.importedModules {
+		pkgName := importedMod.GoPackageName()
+
+		if pkgName != "signature" && pkgName != "iso_common" {
+			continue
+		}
+
+		if !seenPkgs[pkgName] {
+			if pkgName == "signature" {
+				imports = append(imports, "gitlab.spectrofinance.lt/bankera/products/connector-as-a-service/be/caas-eks-connector/iso-struct/signature")
+			} else {
+				imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, pkgName))
+			}
+			seenPkgs[pkgName] = true
+		}
+	}
+
 	return imports
+}
+
+func deduplicateStrings(s []string) []string {
+	if len(s) <= 1 {
+		return s
+	}
+	result := []string{s[0]}
+	for i := 1; i < len(s); i++ {
+		if s[i] != s[i-1] {
+			result = append(result, s[i])
+		}
+	}
+	return result
 }
 
 func (sch *Schema) registerImportedModule(module *Schema) {
